@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>專案甘特圖</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--done:#3a9d5d;--doing:#2f7ed8;--needs_you:#e0902b;--queued:#9a9a9a;--blocked:#d24a43}
+body{font:15px/1.6 system-ui,"Microsoft JhengHei",sans-serif;max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0}h2{margin:24px 0 8px;font-size:18px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}
+.muted{opacity:.65;font-size:13px}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;color:#fff;font-size:12px;white-space:nowrap}
+button{font:inherit;padding:2px 12px;margin-right:4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:700;text-decoration:underline}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse}
+td,th{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th.col,td.col{min-width:38px;padding:0 2px;font-size:11px;text-align:center;white-space:nowrap}
+td.name{position:sticky;left:0;background:Canvas;min-width:220px;max-width:320px}
+tr.group td{font-weight:700}
+.bar{height:16px;margin:4px 0}
+.s-done{background:var(--done)}.s-doing{background:var(--doing)}.s-needs_you{background:var(--needs_you)}
+.s-queued{background:var(--queued)}.s-blocked{background:var(--blocked)}
+</style>
+</head>
+<body>
+<h1>專案甘特圖</h1>
+<div class="muted">最後更新：<span id="updated"></span></div>
+
+<h2>你要做的事</h2>
+<div id="todos"></div>
+
+<h2>等你決定</h2>
+<div id="decisions"></div>
+
+<h2>專案進度</h2>
+<div id="controls">時間單位：<button data-unit="day">日</button><button data-unit="week">週</button><button data-unit="month">月</button> <span id="legend"></span></div>
+<div class="scroll" id="chart"></div>
+
+<details><summary>交代紀錄</summary><div id="requests"></div></details>
+
+<!-- 資料只改下面這一段 JSON。unit 是預設時間單位：day／week／month。status：done／doing／needs_you／queued／blocked -->
+<script type="application/json" id="board">
+{
+ "updated": "2026-01-05 09:00",
+ "unit": "day",
+ "todos": [
+  {"id": "todo-1", "title": "確認網站改版的首頁文案", "estimate": "約 10 分鐘", "steps": ["打開文案草稿", "標出要改的句子", "回覆「文案 OK」或列出修改處"]}
+ ],
+ "decisions": [
+  {"id": "ask-1", "question": "舊資料要保留多久？", "options": ["A：保留 1 年", "B：保留 3 年"], "recommend": "A，佔用空間較小", "reply": "回「資料 A」或「資料 B」"}
+ ],
+ "projects": [
+  {"id": "web", "name": "網站改版", "tasks": [
+   {"id": "web-1", "name": "盤點現有頁面", "status": "done", "start": "2026-01-02", "end": "2026-01-03", "note": "清單已存檔"},
+   {"id": "web-2", "name": "首頁新版面", "status": "doing", "start": "2026-01-04", "end": "2026-01-08", "note": "手機版調整中"},
+   {"id": "web-3", "name": "確認首頁文案", "status": "needs_you", "start": "2026-01-06", "end": "2026-01-07", "note": "見上方「你要做的事」"}
+  ]},
+  {"id": "data", "name": "資料清理", "tasks": [
+   {"id": "data-1", "name": "合併重複紀錄", "status": "queued", "start": "2026-01-09", "end": "2026-01-12", "note": ""},
+   {"id": "data-2", "name": "匯入舊系統資料", "status": "blocked", "start": "2026-01-10", "end": "2026-01-14", "note": "等匯出檔"}
+  ]}
+ ],
+ "requests": [
+  {"id": "msg-1", "req": "example", "text": "整理重複的客戶紀錄（虛構範例）", "status": "排隊中"}
+ ]
+}
+</script>
+
+<script>
+(function(){
+  const B = JSON.parse(document.getElementById('board').textContent);
+  const LABEL = {done:'已完成', doing:'施作中', needs_you:'需要你動手或同意', queued:'排隊中', blocked:'卡住'};
+  const $ = id => document.getElementById(id);
+  function el(tag, text, cls){
+    const e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function add(parent, ...kids){ kids.forEach(k => parent.appendChild(k)); return parent; }
+  const tag = s => el('span', LABEL[s], 'tag s-' + s);
+  const empty = (box, list) => { if (!list.length) box.appendChild(el('div', '目前沒有', 'muted')); };
+
+  $('updated').textContent = B.updated;
+  B.todos.forEach(t => {
+    const d = el('details', '', 'card'); d.dataset.card = t.id;
+    const ol = el('ol'); t.steps.forEach(s => ol.appendChild(el('li', s)));
+    add($('todos'), add(d, el('summary', t.title + (t.estimate ? '（' + t.estimate + '）' : '')), ol));
+  });
+  empty($('todos'), B.todos);
+  B.decisions.forEach(q => {
+    const d = el('div', '', 'card'); d.dataset.decision = q.id;
+    const ul = el('ul'); q.options.forEach(o => ul.appendChild(el('li', o)));
+    add($('decisions'), add(d, el('b', q.question), ul, el('div', '建議：' + q.recommend), el('div', '回覆：' + q.reply)));
+  });
+  empty($('decisions'), B.decisions);
+  B.requests.forEach(r => add($('requests'), el('div', r.status + '｜' + r.text, 'card')));
+  empty($('requests'), B.requests);
+  Object.keys(LABEL).forEach(s => add($('legend'), tag(s), document.createTextNode(' ')));
+
+  const DAY = 864e5;
+  const ms = s => Date.parse(s + 'T00:00:00Z');
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+  // 回傳日期所在那一格的起點
+  function floor(t, unit){
+    const d = new Date(t);
+    if (unit === 'month') return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    if (unit === 'week') return t - ((d.getUTCDay() + 6) % 7) * DAY;
+    return t;
+  }
+  function next(t, unit){
+    const d = new Date(t);
+    if (unit === 'month') return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+    return t + (unit === 'week' ? 7 : 1) * DAY;
+  }
+  function draw(unit){
+    document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === unit));
+    const box = $('chart'); box.textContent = '';
+    const tasks = B.projects.flatMap(p => p.tasks);
+    const cols = [];
+    if (tasks.length) {
+      const last = Math.max(...tasks.map(t => ms(t.end)));
+      for (let t = floor(Math.min(...tasks.map(t => ms(t.start))), unit); t <= last && cols.length < 1000; t = next(t, unit)) cols.push(t);
+    }
+    const table = el('table'), head = el('tr');
+    add(head, el('th', '項目'));
+    cols.forEach(c => { const d = new Date(c); add(head, el('th', unit === 'month' ? iso(c).slice(0, 7) : (d.getUTCMonth() + 1) + '/' + d.getUTCDate(), 'col')); });
+    add(table, head);
+    B.projects.forEach(p => {
+      const g = el('tr', '', 'group'), gd = el('td', p.name);
+      gd.colSpan = cols.length + 1;
+      add(table, add(g, gd));
+      p.tasks.forEach(t => {
+        const row = el('tr'); row.dataset.task = t.id;
+        const name = add(el('td', '', 'name'), tag(t.status), el('span', ' ' + t.name),
+                         el('div', t.start + ' ～ ' + t.end + (t.note ? '｜' + t.note : ''), 'muted'));
+        add(row, name);
+        cols.forEach(c => {
+          const td = el('td', '', 'col');
+          if (ms(t.start) < next(c, unit) && ms(t.end) >= c) add(td, el('div', '', 'bar s-' + t.status));
+          add(row, td);
+        });
+        add(table, row);
+      });
+    });
+    add(box, table);
+    empty(box, B.projects);
+  }
+  document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => draw(b.dataset.unit));
+  draw(B.unit || 'day');
+})();
+</script>
+</body>
+</html>
