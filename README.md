@@ -1,3 +1,5 @@
+繁體中文 | [English](README.en.md)
+
 # gantt-board：給 Claude Code 用的專案甘特圖
 
 一個單一 HTML 檔的甘特圖，加上讓 Claude 按規矩維護它的 skill、停下前檢查（hook）與改檔驗收程式。
@@ -7,7 +9,7 @@
 - 驗收：Claude 改副本，通過檢查才換掉正式檔，避免項目被悄悄刪掉。
 - 停下檢查：你交代的事沒記上圖、或圖沒更新時，擋下 Claude 要它補完。
 
-**English**: A single-file HTML Gantt board maintained by Claude Code: a skill (`SKILL.md`), a Stop/UserPromptSubmit hook, and a gate script that validates a draft copy before replacing the live file. Python 3 standard library only. The UI and docs are in Traditional Chinese.
+**English**: A single-file HTML Gantt board maintained by Claude Code: a skill (`SKILL.md`), a Stop/UserPromptSubmit hook, and a gate script that validates a draft copy before replacing the live file. Python 3 standard library only. The board UI and `SKILL.md` are in Traditional Chinese; see [README.en.md](README.en.md) for the full English guide.
 
 ## 需要
 - Claude Code、Python 3.9 以上（指令 `python`；macOS／Linux 可能是 `python3`）
