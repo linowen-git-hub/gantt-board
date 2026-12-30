@@ -11,6 +11,8 @@
 
 **English**: A single-file HTML Gantt board maintained by Claude Code: a skill (`SKILL.md`), a Stop/UserPromptSubmit hook, and a gate script that validates a draft copy before replacing the live file. Python 3 standard library only. The board UI and `SKILL.md` are in Traditional Chinese; see [README.en.md](README.en.md) for the full English guide.
 
+`SKILL.md` 另有「整理」一節：定期或你說「整理甘特圖」時，Claude 逐項對照現況，有證據的完成項目和過時的待辦、決定才移除。同樣走 stage → apply 驗收。
+
 ## 需要
 - Claude Code、Python 3.9 以上（指令 `python`；macOS／Linux 可能是 `python3`）
 - 選用：Playwright 與 Chromium。有裝才做瀏覽器檢查，本套件不會幫你安裝。

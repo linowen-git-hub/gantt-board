@@ -11,6 +11,8 @@ Uses only the Python standard library and does not connect to the network.
 
 **Note**: The board UI and `SKILL.md` are in Traditional Chinese.
 
+`SKILL.md` also has a tidy-up section (「整理」): periodically, or when you ask to tidy the Gantt board (in Chinese: 「整理甘特圖」), Claude compares every item with the actual state, and removes only finished items that have evidence and to-dos or decisions that are out of date. It goes through the same stage → apply validation.
+
 ## Requirements
 - Claude Code and Python 3.9 or later (command `python`; on macOS/Linux it may be `python3`)
 - Optional: Playwright and Chromium. The browser check runs only if they are installed; this package will not install them for you.

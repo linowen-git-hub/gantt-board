@@ -203,5 +203,18 @@ class HookTest(Base):
         self.assertEqual((p.returncode, p.stdout), (0, ""))
 
 
+class SkillDocTest(unittest.TestCase):
+    def test_tidy_section_and_no_private_references(self):
+        with open(os.path.join(HERE, "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        section = re.search(r"^## 整理（.*?(?=^## |\Z)", text, re.M | re.S)
+        self.assertIsNotNone(section, "SKILL.md 缺少「整理」一節")
+        for word in ("stage", "apply", "--allow-delete", "你要做的事", "等你決定", "背景", "最後更新"):
+            self.assertIn(word, section.group(0))
+        # 拆開寫，全資料夾搜尋這些字時才不會搜到測試自己
+        for word in ("claude" + ".ai", "arti" + "fact", "in" + "box", "msg" + "done", "C:" + "\\", "Users" + "\\"):
+            self.assertNotIn(word, text.lower() if word.islower() else text)
+
+
 if __name__ == "__main__":
     unittest.main()
